@@ -2,7 +2,7 @@
 
 End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M transactions, 2015–2017): SQL modelling of subscription lifecycles, survival analysis of when and why subscribers churn, and engagement signals that predict churn before it happens.
 
-> **Status: in progress.** Data pipeline and subscription spells are complete; survival and engagement analysis are next. See [Progress](#progress).
+> **Status: in progress.** Data pipeline, subscription spells and cohort analysis are complete; survival analysis is next. See [Progress](#progress).
 
 ## Business questions
 
@@ -30,11 +30,11 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 | 1 | Load raw data into DuckDB, convert to Parquet | ✅ Done |
 | 2 | Profile the data | ✅ Done |
 | 3 | Clean the data, with a documented cleaning log | ✅ Done |
-| 4 | Build subscription spells | ✅ Done |
-| 5 | Monthly KPIs and cohort retention | ⏳ Next |
-| 6 | Survival analysis  | ⬜ Planned |
+| 4 | Build subscription spells (SQL gaps-and-islands) | ✅ Done |
+| 5 | Monthly KPIs and cohort retention | ✅ Done |
+| 6 | Survival analysis (Kaplan-Meier, Cox) | ⬜ Planned |
 | 7 | Engagement and lifecycle analysis | ⬜ Planned |
-| 8 | Churn prediction model  | ⬜ Planned |
+| 8 | Churn prediction model (optional) | ⬜ Planned |
 | 9 | Dashboard | ⬜ Planned |
 | 10 | Business recommendations | ⬜ Planned |
 
@@ -47,6 +47,10 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 **Cleaning removed under 0.05% of transactions.** 3,339 duplicates and 6,462 payments with impossible dates were dropped; trials, free periods, discounts and 0-day plans were kept and flagged. A profiling check disproved the initial hypothesis that 0-day plans are cancellations (98% are not). Full log: [`reports/cleaning_log.csv`](reports/cleaning_log.csv).
 
 **Subscription spells.** Transactions were turned into 3,030,066 continuous subscription periods for 2.4M users (a spell ends when no renewal follows within 30 days of expiry). Median spell length is 128 days; 20% of spells are reactivations; 40% are still active at the data end and treated as censored in the survival analysis.
+
+**Cohort retention.** The first renewal is where most subscribers are lost: typical cohorts drop 20–35 points between month 1 and month 2, then stabilise, with about half still subscribed after a year. Cohorts that look much weaker (June 2015, Sept–Nov 2016) were dominated by free trials (up to 86% free starts, median spell 7–10 days), so retention should be measured separately for trial and paid starters.
+
+![Cohort retention](reports/figures/cohort_retention.png)
 
 **Open issue.** A consistency check against KKBox's labels shows a mismatch for users who renewed early (25% labelled as churners where ~0% was expected). The cause is being investigated before the labels are used for modelling.
 
@@ -66,8 +70,8 @@ Raw CSV ──► Parquet + DuckDB ──► Cleaning ──► Subscription spe
 ## Repository structure
 
 ```
-├── sql/          01_load.sql, 02_clean.sql, 03_spells.sql
-├── notebooks/    01_eda, 02_clean, 03_spells
+├── sql/          01_load.sql, 02_clean.sql, 03_spells.sql, 04_kpis.sql
+├── notebooks/    01_eda, 02_clean, 03_spells, 04_kpis_cohorts
 ├── reports/      cleaning_log.csv, figures (coming)
 ├── dashboard/    (coming)
 └── requirements.txt
