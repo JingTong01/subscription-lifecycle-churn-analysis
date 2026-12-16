@@ -34,7 +34,7 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 | 5 | Monthly KPIs and cohort retention | ✅ Done |
 | 6 | Survival analysis (Kaplan-Meier, Cox) | ⬜ Planned |
 | 7 | Engagement and lifecycle analysis | ⬜ Planned |
-| 8 | Churn prediction model (optional) | ⬜ Planned |
+| 8 | Churn prediction model  | ⬜ Planned |
 | 9 | Dashboard | ⬜ Planned |
 | 10 | Business recommendations | ⬜ Planned |
 
