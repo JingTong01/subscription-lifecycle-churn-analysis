@@ -12,6 +12,17 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 4. Which **lifecycle states** do subscribers move through, and where do they leak?
 5. What should the business **do**, and how would we test it?
 
+## Key results
+
+- **The first renewal is the critical moment:** typical cohorts lose 20–35 percentage points at the first renewal, then stabilise; about half are still subscribed after a year.
+- **Free trials rarely convert:** only ~12% of trial starters remain after 30 days, and trial-heavy campaigns explain the largest churn spikes (up to 29% in a month).
+- **Payment channel, not auto-renewal, drives retention:** auto-renewers stay longer, but the effect disappears once payment method is controlled (Cox hazard ratio 1.03), a case of confounding.
+- **Churn is predictable:** a gradient-boosting model (ROC-AUC 0.92, PR-AUC 0.71) finds 68% of churners in the riskiest 10% of users, with well-calibrated probabilities.
+
+📄 **[Business memo with recommendations](reports/memo.md)**
+
+![Dashboard overview](reports/figures/dashboard_overview.png)
+
 ## Data
 
 [KKBox Churn Prediction Challenge (WSDM 2018)](https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge): real data from a Taiwanese music-streaming subscription service. Raw data is not included in this repo; see [How to reproduce](#how-to-reproduce).
@@ -38,7 +49,9 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 | 9 | Dashboard | ⬜ Planned |
 | 10 | Business recommendations | ⬜ Planned |
 
-## Findings so far
+
+
+## Detailed findings
 
 **The business is driven by monthly renewals.** 87.8% of transactions are 30-day plans and 84.8% are auto-renewals, so every subscriber faces a renewal decision roughly every month.
 
@@ -64,9 +77,19 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 
 ![Feature importance](reports/figures/feature_importance.png)
 
-**Open issues.**
-- *Label mismatch.* Among users whose membership already runs beyond April 2017, 25% are labelled as churners by KKBox (vs. ~0% expected). The model partly learns this quirk: its predicted risk rises for users covered beyond March. KKBox's labelling code (`WSDMChurnLabeller.scala`) is being reviewed to explain the difference.
-- *Incomplete listening logs.* Coverage of the daily logs is being checked; engagement results are treated as provisional until then.
+
+## Dashboard
+
+A Power BI overview (`dashboard/kkbox_churn_dashboard.pbix`, PDF in the same folder): subscriber base, monthly churn rate, and new, reactivated and churned subscriptions per month.
+
+
+
+## Limitations and open issues
+
+- **Label mismatch:** among users whose membership already runs beyond April 2017, 25% are labelled as churners by KKBox (vs ~0% expected); the model partly learns this quirk.
+- **Incomplete listening logs:** subscribed months show a median of 0 active days and almost none above ~12, so engagement results are provisional.
+- **Associations, not causes:** recommendations in the memo are framed as experiments to run, not proven effects.
+- **Context:** music streaming in Taiwan, 2015–2017; patterns may differ in other markets.
 
 
 ## Approach
