@@ -21,7 +21,7 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 
 📄 **[Business memo with recommendations](reports/memo.md)**
 
-[Dashboard overview](reports/figures/kkbox_churn_dashboard.pdf)
+[A Power BI Dashboard overview](reports/figures/kkbox_churn_dashboard.pdf)
 
 ## Data
 
