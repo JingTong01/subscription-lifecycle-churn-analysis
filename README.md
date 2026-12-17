@@ -21,7 +21,7 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 
 📄 **[Business memo with recommendations](reports/memo.md)**
 
-![Dashboard overview](reports/figures/dashboard_overview.png)
+[Dashboard overview](reports/figures/kkbox_churn_dashboard.pdf)
 
 ## Data
 
@@ -46,8 +46,8 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 | 6 | Survival analysis (Kaplan-Meier, Cox) | ✅ Done |
 | 7 | Engagement and lifecycle analysis | ✅ Done |
 | 8 | Churn prediction model  | ✅ Done |
-| 9 | Dashboard | ⬜ Planned |
-| 10 | Business recommendations | ⬜ Planned |
+| 9 | Dashboard | ✅ Done |
+| 10 | Business recommendations | ✅ Done |
 
 
 
@@ -76,11 +76,6 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 **Churn prediction model.** A gradient-boosted tree model, using only data from before March 2017 to avoid leakage, reaches ROC-AUC 0.916 and PR-AUC 0.708 (random: 0.09), ahead of logistic regression (0.852 / 0.563). The 10% riskiest users contain 68% of all churners, and predicted probabilities are well calibrated. Predictions are driven by subscription mechanics (expiry timing, recency, auto-renewal, cancellations, payment method); demographics and engagement contribute little.
 
 ![Feature importance](reports/figures/feature_importance.png)
-
-
-## Dashboard
-
-A Power BI overview (`dashboard/kkbox_churn_dashboard.pbix`, PDF in the same folder): subscriber base, monthly churn rate, and new, reactivated and churned subscriptions per month.
 
 
 
