@@ -32,9 +32,9 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 | 3 | Clean the data, with a documented cleaning log | ✅ Done |
 | 4 | Build subscription spells (SQL gaps-and-islands) | ✅ Done |
 | 5 | Monthly KPIs and cohort retention | ✅ Done |
-| 6 | Survival analysis (Kaplan-Meier, Cox) | ⬜ Planned |
-| 7 | Engagement and lifecycle analysis | ⬜ Planned |
-| 8 | Churn prediction model  | ⬜ Planned |
+| 6 | Survival analysis (Kaplan-Meier, Cox) | ✅ Done |
+| 7 | Engagement and lifecycle analysis | ✅ Done |
+| 8 | Churn prediction model  | ✅ Done |
 | 9 | Dashboard | ⬜ Planned |
 | 10 | Business recommendations | ⬜ Planned |
 
@@ -52,7 +52,21 @@ End-to-end analysis of a paid music-streaming subscription service (KKBox, ~23M 
 
 ![Cohort retention](reports/figures/cohort_retention.png)
 
-**Open issue.** A consistency check against KKBox's labels shows a mismatch for users who renewed early (25% labelled as churners where ~0% was expected). The cause is being investigated before the labels are used for modelling.
+**Survival analysis.** Trial and paid starters behave like two different businesses: only about 12% of trial starters are still subscribed after 30 days, compared with about 81% of paid starters after their first renewal. Among paid starters, auto-renewers keep renewing (66% remain after a year vs. 46% of manual renewers), but a Cox model shows that this effect disappears once payment method is controlled (hazard ratio 1.03): auto-renewal largely reflects the payment channel. Subscriptions that start with a 0-day plan behave like trials (about 78% lost at the first renewal).
+
+![Survival: trial vs paid starters](reports/figures/km_starter_type.png)
+
+**Engagement and lifecycle.** Users who churn do not listen less before leaving. In the eight weeks before expiry they are slightly more active than renewers, but their activity declines towards the expiry date while renewers' activity stays flat. Each additional week of active days in the first month is associated with 12% lower churn risk afterwards (HR 0.88). These results are provisional: the listening logs appear incomplete (median of 0 active days per subscribed month, almost no months above about 12 active days).
+
+![Listening before expiry](reports/figures/pre_expiry_trajectories.png)
+
+**Churn prediction model.** A gradient-boosted tree model, using only data from before March 2017 to avoid leakage, reaches ROC-AUC 0.916 and PR-AUC 0.708 (random: 0.09), ahead of logistic regression (0.852 / 0.563). The 10% riskiest users contain 68% of all churners, and predicted probabilities are well calibrated. Predictions are driven by subscription mechanics (expiry timing, recency, auto-renewal, cancellations, payment method); demographics and engagement contribute little.
+
+![Feature importance](reports/figures/feature_importance.png)
+
+**Open issues.**
+- *Label mismatch.* Among users whose membership already runs beyond April 2017, 25% are labelled as churners by KKBox (vs. ~0% expected). The model partly learns this quirk: its predicted risk rises for users covered beyond March. KKBox's labelling code (`WSDMChurnLabeller.scala`) is being reviewed to explain the difference.
+- *Incomplete listening logs.* Coverage of the daily logs is being checked; engagement results are treated as provisional until then.
 
 
 ## Approach
